@@ -1,0 +1,58 @@
+﻿=== Cell 5 ===
+def build_clf_features(X_windows, recon_err):
+
+    return np.column_stack([
+        recon_err,
+        np.log1p(recon_err),
+
+        X_windows.mean(axis=(1,2)),
+        X_windows.std(axis=(1,2)),
+        X_windows.max(axis=(1,2)),
+        X_windows.min(axis=(1,2)),
+
+        X_windows.max(axis=(1,2))
+        - X_windows.min(axis=(1,2)),
+
+        np.diff(X_windows, axis=1).mean(axis=(1,2)),
+        np.diff(X_windows, axis=1).std(axis=(1,2)),
+
+        np.abs(
+            np.diff(X_windows, axis=1)
+        ).max(axis=(1,2)),
+
+        X_windows[:, -1, :].mean(axis=1)
+        - X_windows[:, 0, :].mean(axis=1),
+
+        X_windows[:, -16:, :].mean(axis=(1,2))
+        - X_windows[:, :16, :].mean(axis=(1,2)),
+    ])
+
+=== Cell 6 ===
+anom_errors = get_errors(X_anomaly)
+
+X_diag_features = build_clf_features(
+    X_anomaly,
+    anom_errors
+)
+
+=== Cell 8 ===
+X_diag_features = np.column_stack([
+
+    X_anomaly.mean(axis=(1,2)),
+    X_anomaly.std(axis=(1,2)),
+    X_anomaly.max(axis=(1,2)),
+    X_anomaly.min(axis=(1,2)),
+
+    X_anomaly.max(axis=(1,2))
+    - X_anomaly.min(axis=(1,2)),
+
+    np.diff(X_anomaly, axis=1).mean(axis=(1,2)),
+    np.diff(X_anomaly, axis=1).std(axis=(1,2)),
+
+    np.abs(
+        np.diff(X_anomaly, axis=1)
+    ).max(axis=(1,2))
+])
+
+print(X_diag_features.shape)
+
